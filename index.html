@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ticket Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <h1>Ticket Management System</h1>
+        <button onclick="openCreateForm()">+ New Ticket</button>
+    </header>
+
+    <!-- Ticket List -->
+    <main>
+        <div id="ticketList"></div>
+    </main>
+
+    <!-- Create/Edit Form Modal -->
+    <div id="formModal" class="modal">
+        <div class="modal-content">
+            <span onclick="closeForm()" class="close">&times;</span>
+            <h2 id="formTitle">Create Ticket</h2>
+            <form id="ticketForm">
+                <input type="hidden" id="ticketId">
+                <input type="text" id="subject" placeholder="Subject" required>
+                <textarea id="description" placeholder="Description" required></textarea>
+                <select id="status">
+                    <option>Open</option>
+                    <option>In Progress</option>
+                    <option>Resolved</option>
+                </select>
+                <select id="priority">
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                </select>
+                <input type="text" id="assignee" placeholder="Assignee">
+                <button type="submit">Save</button>
+                <button type="button" onclick="closeForm()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <p>Are you sure you want to delete this ticket?</p>
+            <button onclick="confirmDelete()">Yes, Delete</button>
+            <button onclick="closeDeleteConfirm()">Cancel</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
