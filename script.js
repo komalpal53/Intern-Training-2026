@@ -22,16 +22,16 @@ function displayTickets() {
         ticketDiv.className = 'ticket';
         ticketDiv.innerHTML = `
             <div class="ticket-info">
-                <div class="ticket-id">Ticket #${ticket.id}</div>
+                <div class="ticket-id">Ticket ${ticket.id}</div>
                 <div class="ticket-subject">${ticket.subject}</div>
                 <div>${ticket.description}</div>
                 <div class="ticket-status">Status: ${ticket.status} | Priority: ${ticket.priority}</div>
                 <div>Assignee: ${ticket.assignee}</div>
             </div>
             <div class="ticket-actions">
-                <button class="view-btn" onclick="viewTicket(${ticket.id})">View</button>
-                <button class="edit-btn" onclick="openEditForm(${ticket.id})">Edit</button>
-                <button class="delete-btn" onclick="openDeleteConfirm(${ticket.id})">Delete</button>
+                <button class="view-btn" onclick="viewTicket(${JSON.stringify(ticket.id)})">View</button>
+                <button class="edit-btn" onclick="openEditForm(${JSON.stringify(ticket.id)})">Edit</button>
+                <button class="delete-btn" onclick="openDeleteConfirm(${JSON.stringify(ticket.id)})">Delete</button>
             </div>
         `;
         ticketList.appendChild(ticketDiv);
@@ -43,7 +43,7 @@ function openCreateForm() {
     currentEditId = null;
     document.getElementById('formTitle').textContent = 'Create Ticket';
     document.getElementById('ticketForm').reset();
-    document.getElementById('ticketId').value = '';
+    document.getElementById('ticketKey').value = '';
     document.getElementById('formModal').style.display = 'block';
 }
 
@@ -53,7 +53,7 @@ function openEditForm(id) {
     if (ticket) {
         currentEditId = id;
         document.getElementById('formTitle').textContent = 'Edit Ticket';
-        document.getElementById('ticketId').value = ticket.id;
+        document.getElementById('ticketKey').value = ticket.id;
         document.getElementById('subject').value = ticket.subject;
         document.getElementById('description').value = ticket.description;
         document.getElementById('status').value = ticket.status;
@@ -72,6 +72,7 @@ function closeForm() {
 document.getElementById('ticketForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
+    const ticketKey = document.getElementById('ticketKey').value.trim();
     const subject = document.getElementById('subject').value.trim();
     const description = document.getElementById('description').value.trim();
     const status = document.getElementById('status').value;
@@ -79,8 +80,14 @@ document.getElementById('ticketForm').addEventListener('submit', function(e) {
     const assignee = document.getElementById('assignee').value.trim();
 
     // Validation
-    if (!subject || !description) {
-        alert('Please fill in all required fields!');
+    if (!ticketKey || !subject || !description) {
+        alert('Please fill in Ticket ID, Subject, and Description.');
+        return;
+    }
+
+    const duplicate = tickets.find(t => t.id === ticketKey && t.id !== currentEditId);
+    if (duplicate) {
+        alert('That Ticket ID is already in use. Please choose a different ID.');
         return;
     }
 
@@ -88,16 +95,18 @@ document.getElementById('ticketForm').addEventListener('submit', function(e) {
         // Update existing ticket
         const ticket = tickets.find(t => t.id === currentEditId);
         if (ticket) {
+            ticket.id = ticketKey;
             ticket.subject = subject;
             ticket.description = description;
             ticket.status = status;
             ticket.priority = priority;
             ticket.assignee = assignee;
         }
+        currentEditId = ticketKey;
     } else {
         // Create new ticket
         const newTicket = {
-            id: Date.now(),
+            id: ticketKey,
             subject: subject,
             description: description,
             status: status,
