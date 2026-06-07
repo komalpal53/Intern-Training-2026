@@ -48,6 +48,28 @@ main {
     margin: 0 auto;
 }
 
+#searchContainer {
+    margin-bottom: 20px;
+    max-width: 420px;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    background-color: #ffffff;
+    color: #0f172a;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#searchInput:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+}
+
 #ticketList {
     display: grid;
     gap: 16px;
