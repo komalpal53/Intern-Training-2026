@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ticket Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Ticket Management System</h1>
+
+    <div class="form-container">
+        <input type="text" id="subject" placeholder="Subject">
+
+        <select id="status">
+            <option value="">Select Status</option>
+            <option>Open</option>
+            <option>In Progress</option>
+            <option>Closed</option>
+        </select>
+
+        <select id="priority">
+            <option value="">Select Priority</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+        </select>
+
+        <input type="text" id="assignee" placeholder="Assignee">
+
+        <button id="addBtn">Add Ticket</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Assignee</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="ticketTable"></tbody>
+    </table>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
