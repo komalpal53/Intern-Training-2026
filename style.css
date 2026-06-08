@@ -134,13 +134,13 @@ main {
 
 .ticket {
     background: #ffffff;
-    padding: 18px 20px;
-    border-radius: 16px;
+    padding: 14px 16px;
+    border-radius: 14px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+    align-items: flex-start;
+    gap: 16px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
     border: 1px solid #e5e7eb;
 }
 
@@ -156,23 +156,24 @@ main {
 }
 
 .ticket-subject {
-    font-size: 1.05rem;
-    margin-bottom: 8px;
+    font-size: 0.98rem;
+    margin-bottom: 6px;
     color: #111827;
 }
 
 .ticket-description {
     color: #4b5563;
-    line-height: 1.5;
-    margin-bottom: 12px;
+    line-height: 1.4;
+    margin-bottom: 10px;
     max-width: 100%;
+    font-size: 0.92rem;
 }
 
 .ticket-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    font-size: 0.92rem;
+    gap: 8px;
+    font-size: 0.88rem;
     color: #475569;
 }
 
@@ -190,13 +191,15 @@ main {
 
 .ticket-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 10px;
-    align-items: center;
+    align-items: stretch;
+    min-width: 120px;
 }
 
 .ticket-actions button {
-    padding: 10px 14px;
+    width: 100%;
+    padding: 10px 12px;
     cursor: pointer;
     border: none;
     border-radius: 10px;
@@ -294,18 +297,18 @@ main {
 .ticket-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     align-items: flex-start;
 }
 
 .ticket-actions button {
-    min-width: 90px;
-    padding: 10px 14px;
+    min-width: 80px;
+    padding: 8px 12px;
     cursor: pointer;
     border: none;
     border-radius: 10px;
     color: #ffffff;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
     transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
