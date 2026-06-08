@@ -43,6 +43,7 @@ function renderTickets(ticketsToRender) {
         ticketDiv.className = 'ticket';
         ticketDiv.innerHTML = `
             <div class="ticket-info">
+            
                 <div class="ticket-row">
                     <div>
                         <div class="ticket-id">Ticket ${ticket.id}</div>
