@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ticket Management System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.card{
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+form{
+    display:grid;
+    gap:10px;
+}
+
+input,select{
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    padding:10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    color:white;
+}
+
+.save-btn{
+    background:#007bff;
+}
+
+.save-btn:hover{
+    background:#0056b3;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:12px;
+    text-align:center;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+
+.action-btn{
+    padding:6px 10px;
+    margin:2px;
+    border-radius:4px;
+}
+
+.view{
+    background:#28a745;
+}
+
+.edit{
+    background:#ffc107;
+    color:black;
+}
+
+.delete{
+    background:#dc3545;
+}
+
+#ticketDetails{
+    display:none;
+    margin-top:15px;
+}
+
+@media(max-width:768px){
+
+    table,
+    tbody,
+    th,
+    td,
+    tr{
+        display:block;
+    }
+
+    thead{
+        display:none;
+    }
+
+    tr{
+        margin-bottom:15px;
+        border:1px solid #ddd;
+        background:white;
+    }
+
+    td{
+        position:relative;
+        padding-left:50%;
+        text-align:right;
+    }
+
+    td::before{
+        position:absolute;
+        left:10px;
+        font-weight:bold;
+    }
+
+    td:nth-child(1)::before{content:"ID";}
+    td:nth-child(2)::before{content:"Subject";}
+    td:nth-child(3)::before{content:"Status";}
+    td:nth-child(4)::before{content:"Priority";}
+    td:nth-child(5)::before{content:"Assignee";}
+    td:nth-child(6)::before{content:"Actions";}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Ticket Management System</h1>
+
+    <div class="card">
+        <h2 id="formTitle">Create Ticket</h2>
+        <br>
+
+        <form id="ticketForm">
+            <input type="hidden" id="editIndex">
+
+            <input type="text" id="ticketId" placeholder="Ticket ID">
+
+            <input type="text" id="subject" placeholder="Subject">
+
+            <select id="status">
+                <option value="">Select Status</option>
+                <option>Open</option>
+                <option>In Progress</option>
+                <option>Closed</option>
+            </select>
+
+            <select id="priority">
+                <option value="">Select Priority</option>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+            </select>
+
+            <input type="text" id="assignee" placeholder="Assignee">
+
+            <button type="submit" class="save-btn">
+                Save Ticket
+            </button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Ticket List</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Assignee</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="ticketTableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Ticket Details</h2>
+        <div id="ticketDetails"></div>
+    </div>
+
+</div>
+
+<script>
+const ticketForm = document.getElementById("ticketForm");
+const ticketTableBody = document.getElementById("ticketTableBody");
+const ticketDetails = document.getElementById("ticketDetails");
+
+let tickets = [
+{
+    ticketId:"T101",
+    subject:"Login Issue",
+    status:"Open",
+    priority:"High",
+    assignee:"John"
+},
+{
+    ticketId:"T102",
+    subject:"Payment Error",
+    status:"In Progress",
+    priority:"Medium",
+    assignee:"Sarah"
+}
+];
+
+ticketForm.addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    const ticketId = document.getElementById("ticketId").value.trim();
+    const subject = document.getElementById("subject").value.trim();
+    const status = document.getElementById("status").value;
+    const priority = document.getElementById("priority").value;
+    const assignee = document.getElementById("assignee").value.trim();
+    const editIndex = document.getElementById("editIndex").value;
+
+    if(
+        ticketId === "" ||
+        subject === "" ||
+        status === "" ||
+        priority === "" ||
+        assignee === ""
+    ){
+        alert("Please fill all fields!");
+        return;
+    }
+
+    const ticket = {
+        ticketId,
+        subject,
+        status,
+        priority,
+        assignee
+    };
+
+    if(editIndex === ""){
+        tickets.push(ticket);
+    }
+    else{
+        tickets[editIndex] = ticket;
+        document.getElementById("formTitle").innerText =
+        "Create Ticket";
+    }
+
+    ticketForm.reset();
+    document.getElementById("editIndex").value = "";
+
+    renderTickets();
+});
+
+function renderTickets(){
+
+    ticketTableBody.innerHTML = "";
+
+    tickets.forEach((ticket,index)=>{
+
+        ticketTableBody.innerHTML += `
+        <tr>
+            <td>${ticket.ticketId}</td>
+            <td>${ticket.subject}</td>
+            <td>${ticket.status}</td>
+            <td>${ticket.priority}</td>
+            <td>${ticket.assignee}</td>
+            <td>
+                <button class="action-btn view"
+                onclick="viewTicket(${index})">
+                View
+                </button>
+
+                <button class="action-btn edit"
+                onclick="editTicket(${index})">
+                Edit
+                </button>
+
+                <button class="action-btn delete"
+                onclick="deleteTicket(${index})">
+                Delete
+                </button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+function viewTicket(index){
+
+    const ticket = tickets[index];
+
+    ticketDetails.style.display = "block";
+
+    ticketDetails.innerHTML = `
+        <p><strong>Ticket ID:</strong> ${ticket.ticketId}</p>
+        <p><strong>Subject:</strong> ${ticket.subject}</p>
+        <p><strong>Status:</strong> ${ticket.status}</p>
+        <p><strong>Priority:</strong> ${ticket.priority}</p>
+        <p><strong>Assignee:</strong> ${ticket.assignee}</p>
+    `;
+}
+
+function editTicket(index){
+
+    const ticket = tickets[index];
+
+    document.getElementById("ticketId").value = ticket.ticketId;
+    document.getElementById("subject").value = ticket.subject;
+    document.getElementById("status").value = ticket.status;
+    document.getElementById("priority").value = ticket.priority;
+    document.getElementById("assignee").value = ticket.assignee;
+
+    document.getElementById("editIndex").value = index;
+
+    document.getElementById("formTitle").innerText =
+    "Update Ticket";
+}
+
+function deleteTicket(index){
+
+    if(confirm("Delete this ticket?")){
+        tickets.splice(index,1);
+
+        renderTickets();
+
+        ticketDetails.style.display = "none";
+    }
+}
+
+renderTickets();
+</script>
+
+</body>
+</html>
