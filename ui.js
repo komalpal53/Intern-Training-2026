@@ -12,6 +12,7 @@ let currentEditId = null;
 let deleteTicketId = null;
 
 const elements = {
+    ticketSummary: document.getElementById('ticketSummary'),
     ticketList: document.getElementById('ticketList'),
     formModal: document.getElementById('formModal'),
     deleteModal: document.getElementById('deleteModal'),
@@ -20,6 +21,7 @@ const elements = {
     ticketKey: document.getElementById('ticketKey'),
     subject: document.getElementById('subject'),
     description: document.getElementById('description'),
+    dueDate: document.getElementById('dueDate'),
     status: document.getElementById('status'),
     priority: document.getElementById('priority'),
     assignee: document.getElementById('assignee'),
@@ -36,15 +38,27 @@ function renderTickets(ticketsToRender) {
     }
 
     ticketsToRender.forEach(ticket => {
+        const isOverdue = ticket.dueDate && new Date(ticket.dueDate) < new Date() && ticket.status !== 'Completed';
         const ticketDiv = document.createElement('div');
         ticketDiv.className = 'ticket';
         ticketDiv.innerHTML = `
             <div class="ticket-info">
-                <div class="ticket-id">Ticket ${ticket.id}</div>
-                <div class="ticket-subject">${ticket.subject}</div>
+                <div class="ticket-row">
+                    <div>
+                        <div class="ticket-id">Ticket ${ticket.id}</div>
+                        <div class="ticket-subject">${ticket.subject}</div>
+                    </div>
+                    <div class="ticket-badges">
+                        <span class="ticket-badge">${ticket.status}</span>
+                        <span class="ticket-badge">${ticket.priority}</span>
+                    </div>
+                </div>
                 <div class="ticket-description">${ticket.description}</div>
-                <div class="ticket-meta">Status: ${ticket.status} | Priority: ${ticket.priority}</div>
-                <div class="ticket-meta">Assignee: ${ticket.assignee || 'Unassigned'}</div>
+                <div class="ticket-details">
+                    <span>Created: ${ticket.createdDate}</span>
+                    <span class="ticket-due ${isOverdue ? 'overdue-text' : ''}">Due: ${ticket.dueDate || 'Not set'}</span>
+                    <span>Assignee: ${ticket.assignee || 'Unassigned'}</span>
+                </div>
             </div>
             <div class="ticket-actions">
                 <button class="view-btn" data-action="view" data-id="${ticket.id}">View</button>
@@ -56,8 +70,18 @@ function renderTickets(ticketsToRender) {
     });
 }
 
+function updateSummary(ticketsToShow) {
+    const total = ticketsToShow.length;
+    const open = ticketsToShow.filter(ticket => ticket.status !== 'Completed').length;
+    elements.ticketSummary.innerHTML = `
+        <div><strong>${total}</strong> ticket${total === 1 ? '' : 's'}</div>
+        <div><strong>${open}</strong> open</div>
+    `;
+}
+
 function displayTickets(query = '') {
     const ticketsToShow = query ? searchTickets(query) : getTickets();
+    updateSummary(ticketsToShow);
     renderTickets(ticketsToShow);
 }
 
@@ -66,6 +90,7 @@ function openCreateForm() {
     elements.formTitle.textContent = 'Create Ticket';
     elements.ticketForm.reset();
     elements.ticketKey.value = '';
+    elements.dueDate.value = '';
     elements.formModal.style.display = 'block';
 }
 
@@ -78,6 +103,7 @@ function openEditForm(id) {
     elements.ticketKey.value = ticket.id;
     elements.subject.value = ticket.subject;
     elements.description.value = ticket.description;
+    elements.dueDate.value = ticket.dueDate || '';
     elements.status.value = ticket.status;
     elements.priority.value = ticket.priority;
     elements.assignee.value = ticket.assignee;
@@ -94,6 +120,7 @@ function saveTicket(event) {
     const ticketKey = elements.ticketKey.value.trim();
     const subject = elements.subject.value.trim();
     const description = elements.description.value.trim();
+    const dueDate = elements.dueDate.value;
     const status = elements.status.value;
     const priority = elements.priority.value;
     const assignee = elements.assignee.value.trim();
@@ -112,13 +139,18 @@ function saveTicket(event) {
         id: ticketKey,
         subject,
         description,
+        dueDate,
         status,
         priority,
         assignee,
-        createdDate: new Date().toLocaleDateString(),
+        createdDate: new Date().toLocaleString(),
     };
 
     if (currentEditId) {
+        const existingTicket = findTicketById(currentEditId);
+        if (existingTicket) {
+            ticketData.createdDate = existingTicket.createdDate || ticketData.createdDate;
+        }
         updateTicket(currentEditId, ticketData);
         currentEditId = ticketKey;
     } else {
@@ -133,11 +165,15 @@ function viewTicket(id) {
     const ticket = findTicketById(id);
     if (!ticket) return;
 
-    alert(`ID: ${ticket.id}\nSubject: ${ticket.subject}\nDescription: ${ticket.description}\nStatus: ${ticket.status}\nPriority: ${ticket.priority}\nAssignee: ${ticket.assignee || 'Unassigned'}\nCreated: ${ticket.createdDate}`);
+    alert(`ID: ${ticket.id}\nSubject: ${ticket.subject}\nDescription: ${ticket.description}\nStatus: ${ticket.status}\nPriority: ${ticket.priority}\nAssignee: ${ticket.assignee || 'Unassigned'}\nCreated: ${ticket.createdDate}\nDue Date: ${ticket.dueDate || 'Not set'}`);
 }
 
 function openDeleteConfirm(id) {
     deleteTicketId = id;
+    const ticket = findTicketById(id);
+    const messageElement = document.getElementById('deleteMessage');
+    const ticketLabel = ticket ? `Ticket ${ticket.id}: ${ticket.subject}` : `Ticket ${id}`;
+    messageElement.textContent = `Are you sure you want to delete ${ticketLabel}? This action cannot be undone.`;
     elements.deleteModal.style.display = 'block';
 }
 
@@ -185,6 +221,13 @@ function bindEvents() {
     window.addEventListener('click', event => {
         if (event.target === elements.formModal) closeForm();
         if (event.target === elements.deleteModal) closeDeleteConfirm();
+    });
+
+    window.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            closeForm();
+            closeDeleteConfirm();
+        }
     });
 }
 

@@ -47,7 +47,9 @@ function searchTickets(query) {
             ticket.description.toLowerCase().includes(normalized) ||
             ticket.status.toLowerCase().includes(normalized) ||
             ticket.priority.toLowerCase().includes(normalized) ||
-            ticket.assignee.toLowerCase().includes(normalized)
+            ticket.assignee.toLowerCase().includes(normalized) ||
+            ticket.createdDate?.toLowerCase().includes(normalized) ||
+            ticket.dueDate?.toLowerCase().includes(normalized)
         );
     });
 }
