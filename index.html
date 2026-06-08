@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <h1>Ticket Management</h1>
+        <p>Manage issues, track status, assign work, and update tickets easily.</p>
+      </div>
+      <button class="primary-button" id="createTicketButton">+ New Ticket</button>
+    </header>
+
+    <section class="filter-bar">
+      <div class="filter-group">
+        <label>Filter by Status</label>
+        <div class="filter-buttons">
+          <button class="filter-button active" data-status="all">All</button>
+          <button class="filter-button" data-status="not started">Not Started</button>
+          <button class="filter-button" data-status="in process">In Process</button>
+          <button class="filter-button" data-status="complete">Complete</button>
+        </div>
+      </div>
+      <div class="summary-card" id="summaryCard"></div>
+    </section>
+
+    <section class="content-card">
+      <div class="table-responsive">
+        <table class="ticket-table" aria-label="Ticket list">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Subject</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Assignee</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ticketTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="emptyState">No tickets available. Create a new ticket to get started.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="ticketModalBackdrop">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">New Ticket</h2>
+        <button class="icon-button" id="closeModalButton" aria-label="Close">✕</button>
+      </div>
+      <form id="ticketForm" class="ticket-form">
+        <div class="form-row">
+          <label for="subjectInput">Subject</label>
+          <input id="subjectInput" name="subject" type="text" placeholder="Enter ticket subject" required />
+          <span class="validation-message" id="subjectError"></span>
+        </div>
+
+        <div class="form-row">
+          <label for="descriptionInput">Description</label>
+          <textarea id="descriptionInput" name="description" rows="4" placeholder="Describe the issue"></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="statusInput">Status</label>
+            <select id="statusInput" name="status" required>
+              <option value="not started">Not Started</option>
+              <option value="in process">In Process</option>
+              <option value="complete">Complete</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="priorityInput">Priority</label>
+            <select id="priorityInput" name="priority" required>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="assigneeInput">Assignee</label>
+            <input id="assigneeInput" name="assignee" type="text" placeholder="Assign to" required />
+            <span class="validation-message" id="assigneeError"></span>
+          </div>
+          <div class="form-row">
+            <label for="dueDateInput">Due Date</label>
+            <input id="dueDateInput" name="dueDate" type="date" />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" id="cancelButton">Cancel</button>
+          <button type="submit" class="primary-button" id="submitTicketButton">Save Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <template id="ticketRowTemplate">
+    <tr>
+      <td class="ticket-id"></td>
+      <td class="ticket-subject"></td>
+      <td class="ticket-status"></td>
+      <td class="ticket-priority"></td>
+      <td class="ticket-assignee"></td>
+      <td class="ticket-actions"></td>
+    </tr>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
