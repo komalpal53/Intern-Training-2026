@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ticket Management System</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>Ticket Management System</h1>
+    <button id="newTicketBtn">New Ticket</button>
+  </header>
+
+  <div id="pageAlert" class="alert" aria-hidden="true"></div>
+
+  <main class="container">
+    <aside class="sidebar">
+      <section class="sidebar-card sidebar-hero">
+        <p class="sidebar-kicker">Ticket Overview</p>
+        <h2>My tickets</h2>
+        <p>Track your open work, in progress items, and completed items from one place.</p>
+      </section>
+
+      <section class="sidebar-card">
+        <button class="filter-chip is-active" data-filter="all" type="button">
+          <span>All Tickets</span>
+          <strong id="allTicketsCount">0</strong>
+        </button>
+        <button class="filter-chip" data-filter="mine" type="button">
+          <span>My Tickets</span>
+          <strong id="myTicketsCount">0</strong>
+        </button>
+        <button class="filter-chip" data-filter="open" type="button">
+          <span>Open</span>
+          <strong id="openTicketsCount">0</strong>
+        </button>
+        <button class="filter-chip" data-filter="in progress" type="button">
+          <span>In Progress</span>
+          <strong id="inProgressTicketsCount">0</strong>
+        </button>
+        <button class="filter-chip" data-filter="closed" type="button">
+          <span>Closed / Done</span>
+          <strong id="closedTicketsCount">0</strong>
+        </button>
+      </section>
+
+      <section class="sidebar-card sidebar-note">
+        <p class="sidebar-kicker">Tip</p>
+        <p>Use the assignee field to mark tickets as yours. The sidebar groups update automatically.</p>
+      </section>
+    </aside>
+
+    <section class="content-panel">
+      <div class="table-toolbar">
+        <p class="search-label">Search tickets</p>
+        <input id="searchInput" placeholder="Search by ID, subject or assignee" />
+      </div>
+      <div class="table-shell">
+        <table class="ticket-table">
+          <thead>
+            <tr><th>ID</th><th>Subject</th><th>Status</th><th>Priority</th><th>Assignee</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="ticketsTbody"></tbody>
+        </table>
+      </div>
+
+      <aside class="detail-panel" id="detailPanel">
+        <p>Select a ticket to view details</p>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Modal / Form -->
+  <div class="modal" id="ticketModal" aria-hidden="true">
+    <div class="modal-content">
+      <h2 id="modalTitle">New Ticket</h2>
+      <form id="ticketForm">
+        <input type="hidden" id="ticketId" />
+        <label>Subject<input id="subject" name="subject" /></label>
+        <label>Description<textarea id="description" name="description"></textarea></label>
+        <label>Status
+          <select id="status" name="status">
+            <option>Open</option>
+            <option>In Progress</option>
+            <option>Closed</option>
+          </select>
+        </label>
+        <label>Priority
+          <select id="priority" name="priority">
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+          </select>
+        </label>
+        <label>Assignee<input id="assignee" name="assignee" /></label>
+
+        <div class="form-actions">
+          <button type="submit" id="saveBtn">Save</button>
+          <button type="button" id="cancelBtn">Cancel</button>
+        </div>
+        <div id="formErrors" class="errors"></div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Copyright © 2026 Ticket Management System. All rights reserved.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
