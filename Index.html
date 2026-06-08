@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Ticket Management System</title>
+
+<style>
+:root{
+--bg:#0f1115;
+--panel:#171a21;
+--panel2:#1d222b;
+--text:#f5f7fa;
+--muted:#9aa4b2;
+--border:#2a313d;
+--accent:#d6dbe3;
+--success:#3fb950;
+--warn:#d29922;
+--danger:#f85149;
+}
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+body{
+font-family:Inter,Arial,sans-serif;
+background:linear-gradient(180deg,#0f1115,#141922);
+color:var(--text);
+}
+
+.container{
+max-width:1500px;
+margin:auto;
+padding:24px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:24px;
+}
+
+.card{
+background:rgba(255,255,255,.03);
+border:1px solid var(--border);
+border-radius:18px;
+padding:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:16px;
+margin-bottom:20px;
+}
+
+.stat h3{
+font-size:12px;
+color:var(--muted);
+text-transform:uppercase;
+}
+
+.stat p{
+font-size:34px;
+margin-top:8px;
+}
+
+.toolbar{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+margin-bottom:20px;
+}
+
+input,
+select,
+textarea,
+button{
+background:var(--panel2);
+border:1px solid var(--border);
+color:white;
+padding:12px;
+border-radius:12px;
+}
+
+button{
+cursor:pointer;
+}
+
+.primary{
+background:#eceff4;
+color:#111;
+font-weight:600;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,
+td{
+padding:14px;
+border-bottom:1px solid var(--border);
+text-align:left;
+}
+
+th{
+color:#cfd6df;
+}
+
+.badge{
+padding:6px 10px;
+border-radius:999px;
+font-size:12px;
+}
+
+.open{
+background:#20314d;
+}
+
+.progress{
+background:#43340f;
+}
+
+.closed{
+background:#14301f;
+}
+
+.drawer{
+position:fixed;
+top:0;
+right:-500px;
+width:500px;
+height:100%;
+background:#171a21;
+border-left:1px solid var(--border);
+transition:.3s;
+padding:24px;
+overflow:auto;
+z-index:1000;
+}
+
+.drawer.opened{
+right:0;
+}
+
+.formgrid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+.formgrid textarea{
+grid-column:span 2;
+}
+
+.details{
+margin-top:20px;
+padding:16px;
+border:1px solid var(--border);
+border-radius:12px;
+background:rgba(255,255,255,.02);
+display:none;
+}
+
+.details p{
+margin-bottom:10px;
+word-break:break-word;
+}
+
+h1,h2{
+font-weight:600;
+}
+
+@media(max-width:900px){
+.grid{
+grid-template-columns:1fr 1fr;
+}
+
+.formgrid{
+grid-template-columns:1fr;
+}
+
+.formgrid textarea{
+grid-column:auto;
+}
+
+.drawer{
+width:100%;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>Enterprise Ticket Management</h1>
+
+<button class="primary" onclick="clearForm();openForm()">
++ New Ticket
+</button>
+</div>
+
+<div class="grid">
+<div class="card stat">
+<h3>Total Tickets</h3>
+<p id="total">0</p>
+</div>
+
+<div class="card stat">
+<h3>Open</h3>
+<p id="openCount">0</p>
+</div>
+
+<div class="card stat">
+<h3>In Progress</h3>
+<p id="progressCount">0</p>
+</div>
+
+<div class="card stat">
+<h3>Closed</h3>
+<p id="closedCount">0</p>
+</div>
+</div>
+
+<div class="card">
+
+<div class="toolbar">
+
+<input
+id="search"
+placeholder="Search tickets..."
+oninput="render()">
+
+<select id="filter" onchange="render()">
+<option value="">All Status</option>
+<option>Open</option>
+<option>In Progress</option>
+<option>Closed</option>
+</select>
+
+<button onclick="sortByPriority()">
+Sort Priority
+</button>
+
+<button onclick="sortByStatus()">
+Sort Status
+</button>
+
+<button onclick="exportTickets()">
+Export JSON
+</button>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Subject</th>
+<th>Status</th>
+<th>Priority</th>
+<th>Assignee</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="tbody"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div class="drawer" id="drawer">
+
+<h2 style="margin-bottom:15px">
+Ticket
+</h2>
+
+<input type="hidden" id="idx">
+
+<div class="formgrid">
+
+<input
+id="subject"
+placeholder="Subject">
+
+<select id="status">
+<option>Open</option>
+<option>In Progress</option>
+<option>Closed</option>
+</select>
+
+<select id="priority">
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+</select>
+
+<input
+id="assignee"
+placeholder="Assignee">
+
+<textarea
+id="description"
+rows="8"
+placeholder="Description"></textarea>
+
+</div>
+
+<div style="display:flex;gap:10px;margin-top:15px">
+<button class="primary" onclick="save()">
+Save
+</button>
+
+<button onclick="closeForm()">
+Cancel
+</button>
+</div>
+
+<div id="details" class="details"></div>
+
+</div>
+
+<script>
+
+let tickets = JSON.parse(
+localStorage.getItem('premiumTickets') ||
+JSON.stringify([
+{
+id:1001,
+subject:"Login issue",
+status:"Open",
+priority:"High",
+assignee:"John",
+description:"Unable to login",
+createdAt:new Date().toLocaleString()
+}
+])
+);
+
+function persist(){
+localStorage.setItem(
+'premiumTickets',
+JSON.stringify(tickets)
+);
+}
+
+function stats(){
+
+document.getElementById('total').textContent =
+tickets.length;
+
+document.getElementById('openCount').textContent =
+tickets.filter(
+t => t.status === "Open"
+).length;
+
+document.getElementById('progressCount').textContent =
+tickets.filter(
+t => t.status === "In Progress"
+).length;
+
+document.getElementById('closedCount').textContent =
+tickets.filter(
+t => t.status === "Closed"
+).length;
+}
+
+function render(){
+
+let search =
+document.getElementById('search')
+.value
+.toLowerCase()
+.trim();
+
+let filter =
+document.getElementById('filter')
+.value;
+
+let rows = tickets.filter(t => {
+
+let searchable =
+t.subject.toLowerCase().includes(search) ||
+t.assignee.toLowerCase().includes(search) ||
+String(t.id).includes(search);
+
+return (
+(!filter || t.status === filter)
+&& searchable
+);
+
+});
+
+let tbody =
+document.getElementById('tbody');
+
+if(rows.length === 0){
+
+tbody.innerHTML = `
+<tr>
+<td colspan="6"
+style="text-align:center;padding:30px">
+No tickets found
+</td>
+</tr>
+`;
+
+stats();
+return;
+}
+
+tbody.innerHTML = rows.map(t => {
+
+let i = tickets.indexOf(t);
+
+return `
+<tr ondblclick="showDetails(${i})">
+
+<td>${t.id}</td>
+
+<td>${t.subject}</td>
+
+<td>
+<span class="badge ${
+t.status==="Open"
+?"open"
+:t.status==="In Progress"
+?"progress"
+:"closed"
+}">
+${t.status}
+</span>
+</td>
+
+<td>${t.priority}</td>
+
+<td>${t.assignee}</td>
+
+<td>
+
+<button onclick="view(${i})">
+Edit
+</button>
+
+<button onclick="showDetails(${i})">
+View
+</button>
+
+<button onclick="removeTicket(${i})">
+Delete
+</button>
+
+</td>
+
+</tr>
+`;
+
+}).join('');
+
+stats();
+}
+
+function openForm(){
+document
+.getElementById('drawer')
+.classList
+.add('opened');
+}
+
+function closeForm(){
+
+document
+.getElementById('drawer')
+.classList
+.remove('opened');
+
+document.getElementById('details').style.display =
+'none';
+}
+
+function clearForm(){
+
+document.getElementById('idx').value = '';
+
+document.getElementById('subject').value = '';
+
+document.getElementById('assignee').value = '';
+
+document.getElementById('description').value = '';
+
+document.getElementById('status').value = 'Open';
+
+document.getElementById('priority').value = 'Low';
+
+document.getElementById('details').style.display =
+'none';
+}
+
+function save(){
+
+let idx =
+document.getElementById('idx').value;
+
+let subject =
+document.getElementById('subject')
+.value
+.trim();
+
+let status =
+document.getElementById('status')
+.value;
+
+let priority =
+document.getElementById('priority')
+.value;
+
+let assignee =
+document.getElementById('assignee')
+.value
+.trim();
+
+let description =
+document.getElementById('description')
+.value
+.trim();
+
+if(subject.length < 3){
+alert(
+"Subject must contain at least 3 characters"
+);
+return;
+}
+
+if(!assignee){
+alert("Assignee is required");
+return;
+}
+
+if(description.length < 5){
+alert(
+"Description must contain at least 5 characters"
+);
+return;
+}
+
+let obj = {
+
+id:
+idx === ''
+? Date.now()
+: tickets[idx].id,
+
+subject,
+status,
+priority,
+assignee,
+description,
+
+createdAt:
+idx === ''
+? new Date().toLocaleString()
+: tickets[idx].createdAt
+
+};
+
+if(idx === ''){
+tickets.push(obj);
+}
+else{
+tickets[idx] = obj;
+}
+
+persist();
+render();
+clearForm();
+closeForm();
+}
+
+function view(i){
+
+let t = tickets[i];
+
+document.getElementById('idx').value =
+i;
+
+document.getElementById('subject').value =
+t.subject;
+
+document.getElementById('status').value =
+t.status;
+
+document.getElementById('priority').value =
+t.priority;
+
+document.getElementById('assignee').value =
+t.assignee;
+
+document.getElementById('description').value =
+t.description;
+
+openForm();
+}
+
+function removeTicket(i){
+
+if(confirm(
+`Delete Ticket #${tickets[i].id}?`
+)){
+
+tickets.splice(i,1);
+
+persist();
+
+render();
+}
+}
+
+function showDetails(i){
+
+let t = tickets[i];
+
+let details =
+document.getElementById('details');
+
+details.innerHTML = `
+
+<p><strong>ID:</strong> ${t.id}</p>
+
+<p><strong>Subject:</strong> ${t.subject}</p>
+
+<p><strong>Status:</strong> ${t.status}</p>
+
+<p><strong>Priority:</strong> ${t.priority}</p>
+
+<p><strong>Assignee:</strong> ${t.assignee}</p>
+
+<p><strong>Created:</strong> ${t.createdAt}</p>
+
+<p><strong>Description:</strong><br>
+${t.description}
+</p>
+
+`;
+
+details.style.display = 'block';
+
+openForm();
+}
+
+function sortByPriority(){
+
+const order = {
+High:1,
+Medium:2,
+Low:3
+};
+
+tickets.sort(
+(a,b) =>
+order[a.priority]
+-
+order[b.priority]
+);
+
+persist();
+
+render();
+}
+
+function sortByStatus(){
+
+const order = {
+Open:1,
+"In Progress":2,
+Closed:3
+};
+
+tickets.sort(
+(a,b) =>
+order[a.status]
+-
+order[b.status]
+);
+
+persist();
+
+render();
+}
+
+function exportTickets(){
+
+let data =
+"data:text/json;charset=utf-8," +
+encodeURIComponent(
+JSON.stringify(
+tickets,
+null,
+2
+)
+);
+
+let link =
+document.createElement('a');
+
+link.href = data;
+
+link.download =
+'tickets.json';
+
+link.click();
+}
+
+document.addEventListener(
+'keydown',
+e => {
+
+if(e.key === 'Escape'){
+closeForm();
+clearForm();
+}
+
+}
+);
+
+render();
+
+</script>
+
+</body>
+</html>
