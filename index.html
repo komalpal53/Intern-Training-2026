@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Ticket Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header>
+        <h1>Ticket Management System</h1>
+        <button id="openCreateButton">+ New Ticket</button>
+    </header>
+
+    <!-- Search -->
+    <main>
+        <div id="searchContainer">
+            <input type="text" id="searchInput" placeholder="Search tickets by ID, subject, description...">
+        </div>
+        <span>Hi</span>
+        <span id="userName">Praneeth</span>
+        <div id="ticketSummary" class="summary-bar">No tickets yet. Create one to get started.</div>
+        <div id="ticketList"></div>
+    </main>
+
+    <!-- Create/Edit Form Modal -->
+    <div id="formModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="formTitle">Create Ticket</h2>
+            <form id="ticketForm">
+                <input type="text" id="ticketKey" placeholder="Ticket ID" required>
+                <input type="text" id="subject" placeholder="Subject" required>
+                <textarea id="description" placeholder="Description" required></textarea>
+                <div class="field-row">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate">
+                </div>
+                <select id="status">
+                    <option>Pending</option>
+                    <option>In Progress</option>
+                    <option>Completed</option>
+                </select>
+                <select id="priority">
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                </select>
+                <input type="text" id="assignee" placeholder="Assignee">
+                <button type="submit">Save</button>
+                <button type="button" class="modal-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h2>Confirm Delete</h2>
+            <p id="deleteMessage">Are you sure you want to delete this ticket?</p>
+            <div class="delete-actions">
+                <button class="confirm-delete">Delete ticket</button>
+                <button class="cancel-delete">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
